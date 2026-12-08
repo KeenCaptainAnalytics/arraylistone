@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Minute Java Collections Practical</title>
+<style>
+:root{--forest:#173f35;--forest2:#245747;--sage:#dce9df;--sage2:#edf3ed;--cream:#faf8f1;--ink:#20332d;--muted:#68776f;--lime:#c9e58b;--line:#dce4da;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:var(--forest);color:white;padding:38px 22px 34px}
+.wrap{max-width:1000px;margin:auto;padding:0 22px}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:12px;font-weight:750;color:var(--lime)}
+h1{font-size:clamp(28px,5vw,43px);line-height:1.12;margin:9px 0 12px;letter-spacing:-.03em}
+header p{color:#e1ebe4;max-width:690px;margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.pill{border:1px solid #668477;border-radius:99px;padding:5px 12px;font-size:13px;color:#f1f6f1}
+main{padding:28px 0 60px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:23px;margin-bottom:18px;box-shadow:0 5px 18px #193d3010}
+h2{font-size:21px;line-height:1.25;margin:0 0 13px;color:var(--forest)}
+h3{font-size:16px;margin:20px 0 8px;color:var(--forest)}
+p{margin:8px 0 12px}ul,ol{padding-left:22px;margin:8px 0}li{padding:3px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{background:var(--sage2);color:var(--forest);font-weight:700}
+code{background:#eef3ed;padding:2px 5px;border-radius:5px;font-family:Consolas,monospace;font-size:.92em}
+pre{background:#122d26;color:#e9f3eb;padding:18px;border-radius:12px;overflow:auto;font:13px/1.55 Consolas,monospace;white-space:pre}
+pre code{background:none;padding:0;color:inherit}
+.task-list{counter-reset:item;list-style:none;padding:0}
+.task-list li{counter-increment:item;display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #edf1eb}
+.task-list li:before{content:counter(item);flex:0 0 27px;height:27px;border-radius:8px;background:var(--sage);color:var(--forest);font-weight:800;text-align:center;line-height:27px}
+.note{background:#f1f6ed;border-left:4px solid #9fbe72;padding:12px 15px;border-radius:8px;margin:14px 0}
+.side{position:sticky;top:16px}
+.timer-card{background:var(--forest);color:white;border-radius:17px;padding:20px;text-align:center;margin-bottom:16px}
+.timer-label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#c9d9ce}
+#timer{font-size:38px;font-weight:800;letter-spacing:.04em;font-variant-numeric:tabular-nums;margin:6px 0}
+button{border:0;border-radius:10px;padding:10px 15px;font:700 14px inherit;cursor:pointer}
+.timer-actions{display:flex;gap:8px;justify-content:center}
+.timer-actions button{background:#e7f0e8;color:var(--forest)}
+.timer-actions button.secondary{background:#3d6758;color:white}
+.small{font-size:13px;color:var(--muted)}
+.side .card{padding:17px}
+.solution-toggle{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.primary{background:var(--forest);color:white;padding:12px 17px}
+.primary:hover{background:var(--forest2)}
+#solution{display:none;margin-top:18px}
+#solution.open{display:block}
+.copy{background:#e5eee5;color:var(--forest);margin:4px 0 12px}
+.footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.side{position:static;grid-row:1}.side .card{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="eyebrow">Java practical exam practice</div>
+  <h1>Student Performance Management System</h1>
+  <p>A focused programming challenge to test your understanding of Java Collections Framework, sorting, searching and safe removal.</p>
+  <div class="meta"><span class="pill">30 minutes</span><span class="pill">Intermediate–Advanced</span><span class="pill">Collections Framework</span></div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="layout">
+  <div>
+   <section class="card">
+    <h2>Problem statement</h2>
+    <p>Develop a Java application to manage student performance records. Each student has a roll number, name, department and CGPA. Your program must store, organise, sort, search and remove student records using suitable collection classes.</p>
+    <h3>Student data</h3>
+    <table>
+     <thead><tr><th>Roll No.</th><th>Name</th><th>Department</th><th>CGPA</th></tr></thead>
+     <tbody>
+      <tr><td>101</td><td>Aarav</td><td>CSE</td><td>8.7</td></tr>
+      <tr><td>102</td><td>Priya</td><td>IT</td><td>9.2</td></tr>
+      <tr><td>103</td><td>Rohan</td><td>CSE</td><td>7.8</td></tr>
+      <tr><td>104</td><td>Sneha</td><td>ECE</td><td>9.5</td></tr>
+      <tr><td>105</td><td>Kabir</td><td>IT</td><td>8.9</td></tr>
+      <tr><td>106</td><td>Meera</td><td>CSE</td><td>9.2</td></tr>
+     </tbody>
+    </table>
+   </section>
+   <section class="card">
+    <h2>Tasks to complete</h2>
+    <ol class="task-list">
+     <li>Store all student records in an <code>ArrayList</code>.</li>
+     <li>Create a <code>HashSet</code> to store and display unique department names.</li>
+     <li>Use a <code>TreeSet</code> to display students in ascending order of roll number. Implement <code>Comparable</code> in the Student class.</li>
+     <li>Sort the ArrayList by CGPA in descending order using a <code>Comparator</code>.</li>
+     <li>Display the top three students based on CGPA.</li>
+     <li>Search for a student using their roll number.</li>
+     <li>Remove all students whose CGPA is below 8.0 using an <code>Iterator</code>.</li>
+     <li>Display the final student list.</li>
+    </ol>
+   </section>
+   <section class="card">
+    <h2>Constraints and expectations</h2>
+    <ul>
+     <li>Create a separate <code>Student</code> class with appropriate fields, constructor and getters.</li>
+     <li>Do not use Streams or arrays to store student records.</li>
+     <li>Do not allow duplicate roll numbers.</li>
+     <li>Use <code>Collections.sort()</code> with a Comparator for CGPA ordering.</li>
+     <li>Use an Iterator when removing students during traversal.</li>
+    </ul>
+    <div class="note"><strong>Think before coding:</strong> A TreeSet uses its comparison logic to determine ordering and uniqueness. Ensure the comparison for roll number is consistent with the intended identity of a student.</div>
+   </section>
+   <section class="card">
+    <div class="solution-toggle">
+     <div><h2 style="margin:0">Reference solution</h2><div class="small">Open only after attempting the question.</div></div>
+     <button class="primary" id="revealBtn" onclick="toggleSolution()">Show solution</button>
+    </div>
+    <div id="solution">
+     <div class="note">This is one valid implementation. Notice how Comparable defines the natural order (roll number), while Comparator defines an alternate order (CGPA).</div>
+     <button class="copy" onclick="copyCode()">Copy Java code</button>
+<pre id="javaCode"><code>import java.util.*;
+
+class Student implements Comparable&lt;Student&gt; {
+    private int rollNo;
+    private String name;
+    private String department;
+    private double cgpa;
+
+    public Student(int rollNo, String name,
+                   String department, double cgpa) {
+        this.rollNo = rollNo;
+        this.name = name;
+        this.department = department;
+        this.cgpa = cgpa;
+    }
+
+    public int getRollNo() { return rollNo; }
+    public String getName() { return name; }
+    public String getDepartment() { return department; }
+    public double getCgpa() { return cgpa; }
+
+    // Natural ordering: ascending roll number
+    @Override
+    public int compareTo(Student other) {
+        return Integer.compare(this.rollNo, other.rollNo);
+    }
+
+    @Override
+    public String toString() {
+        return rollNo + " | " + name + " | " +
+               department + " | " + cgpa;
+    }
+}
+
+public class StudentPerformanceApp {
+    public static void main(String[] args) {
+        ArrayList&lt;Student&gt; students = new ArrayList&lt;&gt;();
+
+        students.add(new Student(101, "Aarav", "CSE", 8.7));
+        students.add(new Student(102, "Priya", "IT", 9.2));
+        students.add(new Student(103, "Rohan", "CSE", 7.8));
+        students.add(new Student(104, "Sneha", "ECE", 9.5));
+        students.add(new Student(105, "Kabir", "IT", 8.9));
+        students.add(new Student(106, "Meera", "CSE", 9.2));
+
+        // 1. Unique departments
+        HashSet&lt;String&gt; departments = new HashSet&lt;&gt;();
+        for (Student s : students) {
+            departments.add(s.getDepartment());
+        }
+        System.out.println("Unique departments: " + departments);
+
+        // 2. TreeSet: natural order by roll number
+        TreeSet&lt;Student&gt; byRollNo = new TreeSet&lt;&gt;(students);
+        System.out.println("\\nStudents by roll number:");
+        for (Student s : byRollNo) {
+            System.out.println(s);
+        }
+
+        // 3. Sort by CGPA descending; roll number breaks ties
+        Comparator&lt;Student&gt; byCgpa =
+            Comparator.comparingDouble(Student::getCgpa)
+                      .reversed()
+                      .thenComparingInt(Student::getRollNo);
+
+        Collections.sort(students, byCgpa);
+
+        System.out.println("\\nStudents by CGPA:");
+        for (Student s : students) {
+            System.out.println(s);
+        }
+
+        // 4. Top three students
+        System.out.println("\\nTop three students:");
+        for (int i = 0; i &lt; Math.min(3, students.size()); i++) {
+            System.out.println(students.get(i));
+        }
+
+        // 5. Search by roll number
+        int searchRollNo = 105;
+        Student found = null;
+        for (Student s : students) {
+            if (s.getRollNo() == searchRollNo) {
+                found = s;
+                break;
+            }
+        }
+        System.out.println("\\nSearch result for " + searchRollNo + ":");
+        System.out.println(found == null ? "Student not found" : found);
+
+        // 6. Remove CGPA below 8.0 safely using Iterator
+        Iterator&lt;Student&gt; iterator = students.iterator();
+        while (iterator.hasNext()) {
+            Student s = iterator.next();
+            if (s.getCgpa() &lt; 8.0) {
+                iterator.remove();
+            }
+        }
+
+        // 7. Final list
+        System.out.println("\\nFinal student list:");
+        for (Student s : students) {
+            System.out.println(s);
+        }
+    }
+}</code></pre>
+     <h3>Expected key observations</h3>
+     <ul>
+      <li>The <code>HashSet</code> contains each department once; its display order is not guaranteed.</li>
+      <li>The <code>TreeSet</code> orders students by roll number because of <code>compareTo()</code>.</li>
+      <li>The Comparator sorts CGPA descending and uses roll number to break ties.</li>
+      <li>Priya and Meera both have 9.2, so the roll-number tie-breaker places Priya first.</li>
+      <li>The Iterator removes Rohan safely while traversing the ArrayList.</li>
+     </ul>
+    </div>
+   </section>
+   <div class="footer">Java Collections Framework · Practical exam practice</div>
+  </div>
+  <aside class="side">
+   <div class="timer-card">
+    <div class="timer-label">Practice timer</div>
+    <div id="timer">30:00</div>
+    <div class="timer-actions">
+     <button onclick="startTimer()">Start</button>
+     <button class="secondary" onclick="pauseTimer()">Pause</button>
+     <button class="secondary" onclick="resetTimer()">Reset</button>
+    </div>
+   </div>
+   <div class="card">
+    <h3 style="margin-top:0">Concepts tested</h3>
+    <ul class="small">
+     <li>ArrayList</li><li>HashSet</li><li>TreeSet</li><li>Comparable</li><li>Comparator</li><li>Iterator</li><li>Collections.sort()</li>
+    </ul>
+   </div>
+  </aside>
+ </div>
+</main>
+<script>
+let remaining=1800, interval=null;
+const timer=document.getElementById('timer');
+function render(){const m=Math.floor(remaining/60),s=remaining%60;timer.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function startTimer(){if(interval!==null||remaining<=0)return;interval=setInterval(()=>{remaining--;render();if(remaining<=0){clearInterval(interval);interval=null;timer.textContent='00:00';alert('Time is up! Review your solution.');}},1000);}
+function pauseTimer(){if(interval!==null){clearInterval(interval);interval=null;}}
+function resetTimer(){pauseTimer();remaining=1800;render();}
+function toggleSolution(){const panel=document.getElementById('solution');const open=panel.classList.toggle('open');document.getElementById('revealBtn').textContent=open?'Hide solution':'Show solution';}
+function copyCode(){const code=document.getElementById('javaCode').innerText;navigator.clipboard.writeText(code).then(()=>{const b=document.querySelector('.copy');b.textContent='Copied!';setTimeout(()=>b.textContent='Copy Java code',1500);}).catch(()=>alert('Copy is unavailable in this browser. Select the code and copy it manually.'));}
+render();
+</script>
+</body>
+</html>
