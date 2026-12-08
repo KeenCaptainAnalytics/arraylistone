@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java ArrayList — 20 Question Quiz</title>
+<style>
+:root{--bg:#f3f5ef;--surface:#fffefa;--ink:#1d3028;--muted:#69796f;--line:#dce5db;--green:#245b43;--sage:#e8f0e8;--lime:#d8ed8b;--good:#167448;--bad:#b93838;--shadow:0 12px 32px rgba(30,65,45,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#173f30 0%,#245b43 62%,#3b7052 100%);color:white;padding:34px 20px 30px;border-bottom:4px solid #c9df8b}
+.head{max-width:980px;margin:auto}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d6e8b2;font-weight:800}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:8px 0;letter-spacing:-.025em}
+header p{margin:8px 0 0;color:#e0ebdf;max-width:680px}
+main{max-width:980px;margin:26px auto;padding:0 18px 60px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--surface);padding:16px 18px;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);margin-bottom:18px}
+.progress-wrap{flex:1;min-width:190px}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:7px}
+.progress{height:8px;background:#e8eee5;border-radius:99px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#477e5b,#b5d76b);transition:width .2s}
+button{border:0;border-radius:9px;padding:11px 16px;font-weight:750;font-size:14px;cursor:pointer;transition:.15s}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--green);color:white}
+.secondary{background:var(--sage);color:var(--green);border:1px solid #d4e2d3}
+.primary:hover:not(:disabled){background:#173f30}
+.question{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:21px;margin:14px 0;box-shadow:0 5px 18px rgba(30,65,45,.045)}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.num{background:#e4eee2;color:#245b43;font-weight:850;border-radius:7px;padding:3px 9px;font-size:12px}
+.topic{color:#718174;font-size:12px;font-weight:650}
+.question h2{font-size:17px;line-height:1.48;margin:0 0 12px;color:#20392d}
+pre{white-space:pre-wrap;overflow-x:auto;background:#182a22;color:#e6f0e8;padding:15px;border-radius:10px;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;margin:12px 0}
+.options{display:grid;gap:8px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#fff}
+.option:hover{border-color:#8eae91;background:#f7faf5}
+.option input{margin-top:5px;accent-color:#326b4c}
+.option span{flex:1}
+.option.correct{border-color:#68a77e;background:#eaf6ed}
+.option.wrong{border-color:#d88b83;background:#fff0ed}
+.explanation{display:none;margin-top:12px;padding:12px 14px;background:#f0f5ed;border-left:3px solid #789c59;border-radius:7px;font-size:14px;color:#304537}
+.question.graded .explanation{display:block}
+.question.graded .option{cursor:default}
+.question.graded input{pointer-events:none}
+.result{display:none;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:24px;margin-top:20px;text-align:center;box-shadow:var(--shadow)}
+.result.show{display:block}
+.score{font-size:42px;font-weight:850;color:var(--green);line-height:1.2}
+.result h2{margin:5px 0}
+.result p{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+@media(max-width:600px){header{padding:25px 18px}.question{padding:16px}.toolbar{align-items:stretch}.toolbar button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="kicker">Java Collections Framework</div><h1>ArrayList: 20-Question Challenge</h1><p>Beginner foundations through intermediate and hard concepts. Select one answer for each question, then submit to see your score and explanations.</p></div></header>
+<main>
+  <section class="toolbar" aria-label="Quiz progress">
+    <div class="progress-wrap"><div class="progress-label"><span>Your progress</span><strong id="progressText">0 / 20 answered</strong></div><div class="progress"><span id="progressBar"></span></div></div>
+    <button class="secondary" id="resetTop" type="button">Reset quiz</button>
+  </section>
+  <form id="quiz"></form>
+  <section class="toolbar" style="margin-top:20px">
+    <div><strong>Ready to check your answers?</strong><div style="color:var(--muted);font-size:13px" id="remaining">Answer all 20 questions to submit.</div></div>
+    <button class="primary" id="submit" type="button" disabled>Submit answers</button>
+  </section>
+  <section class="result" id="result" aria-live="polite">
+    <div class="kicker" style="color:var(--muted)">Your result</div><div class="score" id="score">0 / 20</div><h2 id="resultTitle">Quiz completed</h2><p id="resultMessage"></p>
+    <button class="primary" id="retry" type="button">Try again</button>
+  </section>
+  <section id="answerKey" class="result" style="text-align:left">
+    <h2 style="margin-top:0">Answer key & explanations</h2>
+    <p>Review the correct option and explanation for every question below.</p>
+    <div id="answerList"></div>
+  </section>
+  <footer>Practice resource · Java ArrayList · Answers are revealed after submission</footer>
+</main>
+<script>
+const questions = [
+{topic:"Overload resolution · Hard",q:"What is printed? The list contains Integer elements.",code:`ArrayList<Integer> list = new ArrayList<>(List.of(4, 7, 9));\nlist.remove(1);\nlist.add(1, 1);\nSystem.out.println(list);`,opts:["[4, 1, 9]","[4, 1, 7, 9]","[4, 7, 1, 9]","Compilation error"],a:0,why:"remove(1) selects remove(int index), removing the element 7. add(1, 1) then inserts the Integer value 1 at index 1."},
+{topic:"Overload resolution · Hard",q:"Which expression removes the Integer value 1, rather than the element at index 1, from an ArrayList<Integer> named values?",opts:["values.remove(1)","values.remove((int) 1)","values.remove(Integer.valueOf(1))","values.delete(1)"],a:2,why:"remove(Integer.valueOf(1)) selects remove(Object), so it removes the first matching value. The primitive int argument selects remove(int index)."},
+{topic:"ListIterator · Hard",q:"What is the final content of list?",code:`ArrayList<String> list = new ArrayList<>(List.of("A", "B", "C"));\nListIterator<String> it = list.listIterator();\nwhile (it.hasNext()) {\n    String value = it.next();\n    if (value.equals("B")) {\n        it.set("X");\n        it.add("Y");\n    }\n}\nSystem.out.println(list);`,opts:["[A, X, Y, C]","[A, Y, X, C]","[A, X, C, Y]","[A, B, X, Y, C]"],a:0,why:"next() returns B and positions the cursor after it. set() replaces that returned element with X. add() inserts Y at the cursor, immediately after X."},
+{topic:"Iterator state · Hard",q:"What happens when this code runs?",code:`ArrayList<Integer> list = new ArrayList<>(List.of(5, 10));\nIterator<Integer> it = list.iterator();\nit.remove();\nSystem.out.println(list);`,opts:["Prints [10]","Prints [5, 10]","Throws IllegalStateException","Throws ConcurrentModificationException"],a:2,why:"Iterator.remove() is legal only after next() has returned an element and before that element has already been removed. Here next() has not been called."},
+{topic:"Fail-fast iterators · Hard",q:"An ArrayList iterator is created. The list is then structurally modified by calling list.add(...), and the iterator is subsequently used. Which statement is correct?",opts:["ConcurrentModificationException is guaranteed by the Java specification","The iterator is guaranteed to include the newly added element","The iterator may throw ConcurrentModificationException; fail-fast behaviour is best-effort","The list automatically creates a replacement iterator"],a:2,why:"ArrayList iterators are fail-fast on a best-effort basis. ConcurrentModificationException should not be used as a correctness mechanism, and it is not guaranteed for every modification/interleaving."},
+{topic:"Backed views · Hard",q:"A subList view is created and then the backing list is structurally modified directly outside that view. What should a program rely on?",code:`ArrayList<Integer> base = new ArrayList<>(List.of(1, 2, 3, 4));\nList<Integer> view = base.subList(1, 3);\nbase.add(5);\nSystem.out.println(view);`,opts:["The view is guaranteed to print [2, 3]","The view is guaranteed to print [2, 3, 5]","The view is guaranteed to become an independent copy","The view's behaviour is undefined by the List contract after this outside structural modification"],a:3,why:"The subList documentation says its semantics become undefined if the backing list is structurally modified other than through the returned view. Do not rely on a particular output or exception."},
+{topic:"Shallow copy · Hard",q:"What is printed? Assume the code compiles.",code:`ArrayList<StringBuilder> first = new ArrayList<>();\nStringBuilder word = new StringBuilder("cat");\nfirst.add(word);\nArrayList<StringBuilder> second = new ArrayList<>(first);\nsecond.get(0).append("s");\nSystem.out.println(first.get(0));`,opts:["cat","cats","null","Compilation error"],a:1,why:"The copy constructor creates a new list but copies references, not the referenced objects. Both lists refer to the same StringBuilder, so mutation is visible through both."},
+{topic:"clone() · Hard",q:"Which statement about ArrayList.clone() is correct?",opts:["It creates a deep copy of every element","It returns the same list object","It creates a shallow copy: a distinct list with the same element references","It is unavailable because ArrayList does not implement Cloneable"],a:2,why:"ArrayList.clone() returns a shallow copy. The list structure is separate, but mutable objects stored as elements are not cloned."},
+{topic:"removeIf() · Hard",q:"What is the resulting list?",code:`ArrayList<Integer> values = new ArrayList<>(List.of(2, 3, 4, 5, 6, 7));\nvalues.removeIf(n -> n % 2 == 0);\nSystem.out.println(values);`,opts:["[2, 4, 6]","[3, 5, 7]","[2, 3, 4, 5, 6, 7]","[]"],a:1,why:"removeIf removes every element for which the predicate returns true. Even numbers are removed, leaving the odd numbers."},
+{topic:"replaceAll() · Hard",q:"What does the following code print?",code:`ArrayList<Integer> values = new ArrayList<>(List.of(1, 2, 3, 4));\nvalues.replaceAll(n -> n * n);\nSystem.out.println(values);`,opts:["[1, 2, 3, 4]","[1, 4, 9, 16]","[2, 4, 6, 8]","Compilation error"],a:1,why:"replaceAll applies the operator to each existing element and replaces that element with the result. It does not append new elements."},
+{topic:"Sorting · Hard",q:"A list contains [30, 5, 20]. What is printed after this statement?",code:`ArrayList<Integer> values = new ArrayList<>(List.of(30, 5, 20));\nvalues.sort(Comparator.reverseOrder());\nSystem.out.println(values);`,opts:["[5, 20, 30]","[30, 20, 5]","[20, 30, 5]","The list remains unchanged"],a:1,why:"Comparator.reverseOrder() sorts Integer values in descending natural order."},
+{topic:"Binary search · Hard",q:"Which condition must be satisfied for Collections.binarySearch(list, key) to give a meaningful result?",opts:["The list must contain no duplicate values","The list must be sorted according to the same ordering used by the search","The list must have an even number of elements","The list must be an ArrayList created with an initial capacity"],a:1,why:"The list must be sorted according to the ordering used by binarySearch (natural ordering or the supplied comparator). Otherwise the result is undefined."},
+{topic:"Binary search · Hard",q:"The sorted list is [10, 20, 30, 40, 50]. What does Collections.binarySearch(list, 35) return?",opts:["2","-3","-4","3"],a:2,why:"When the key is absent, binarySearch returns -(insertion point) - 1. The insertion point for 35 is index 3, so the result is -4."},
+{topic:"Bulk operations · Hard",q:"What is the content of a after retainAll() executes?",code:`ArrayList<Integer> a = new ArrayList<>(List.of(1, 2, 2, 3, 4));\nArrayList<Integer> b = new ArrayList<>(List.of(2, 4, 6));\na.retainAll(b);\nSystem.out.println(a);`,opts:["[2, 4]","[2, 2, 4]","[1, 3]","[2, 4, 6]"],a:1,why:"retainAll keeps every element in a that is also contained in b. Both occurrences of 2 remain, as does 4. Elements from b are not added to a."},
+{topic:"addAll() · Hard",q:"What is printed after this code executes?",code:`ArrayList<String> names = new ArrayList<>(List.of("Mia", "Noah"));\nnames.addAll(1, List.of("Ava", "Leo"));\nSystem.out.println(names);`,opts:["[Mia, Noah, Ava, Leo]","[Ava, Leo, Mia, Noah]","[Mia, Ava, Leo, Noah]","[Mia, Ava, Noah, Leo]"],a:2,why:"addAll(index, collection) inserts the collection's elements beginning at the specified index, preserving their iteration order."},
+{topic:"Equality · Hard",q:"What is printed?",code:`ArrayList<Integer> x = new ArrayList<>(List.of(1, 2, 3));\nArrayList<Integer> y = new ArrayList<>(List.of(1, 2, 3));\nSystem.out.println(x.equals(y) + " " + (x == y));`,opts:["true true","false false","true false","false true"],a:2,why:"List.equals compares elements in order, so the lists are equal by value. The == operator compares object identity, and x and y are distinct objects."},
+{topic:"toArray() · Hard",q:"What happens when this code runs?",code:`ArrayList<String> words = new ArrayList<>(List.of("red", "blue"));\nString[] result = words.toArray(new String[1]);\nSystem.out.println(result.length + " " + result[2]);`,opts:["Prints 2 blue","Prints 3 null","Throws ArrayIndexOutOfBoundsException","Throws IllegalArgumentException"],a:2,why:"The supplied array is too small, so toArray creates a new array of the required size (2). Accessing result[2] is out of bounds."},
+{topic:"Capacity management · Hard",q:"Which statement about ensureCapacity(minCapacity) is correct?",opts:["It changes the ArrayList's size to minCapacity","It guarantees the backing array has at least the requested capacity, without adding list elements","It removes elements until the requested capacity is reached","It permanently fixes the ArrayList so it cannot grow further"],a:1,why:"ensureCapacity requests enough internal storage. It does not change size() or insert null elements."},
+{topic:"Capacity management · Hard",q:"What is the effect of trimToSize() on an ArrayList?",opts:["It removes all elements","It reduces the backing storage capacity to the current size, as an optimization","It sets the capacity to the default initial capacity","It converts the ArrayList into a fixed-size list"],a:1,why:"trimToSize() trims internal capacity to the current number of elements. It does not change the list's contents or make it fixed-size."},
+{topic:"Amortized complexity · Hard",q:"Appending n elements one at a time to an ArrayList using add(element) has which typical overall time complexity, assuming geometric capacity growth?",opts:["O(1) total","O(log n) total","O(n) total amortized","O(n²) total amortized"],a:2,why:"A single append can take O(n) when resizing occurs, but resizing is infrequent under geometric growth. Across n appends, total work is O(n), so append is amortized O(1)."}
+];
+const quiz=document.getElementById('quiz');
+const letters=['A','B','C','D'];
+questions.forEach((q,i)=>{
+ const card=document.createElement('section');card.className='question';card.id='q'+i;
+ const top=document.createElement('div');top.className='qtop';
+ top.innerHTML=`<span class="num">Q${i+1}</span><span class="topic">${q.topic}</span>`;
+ const title=document.createElement('h2');title.textContent=q.q;card.append(top,title);
+ if(q.code){const pre=document.createElement('pre');pre.textContent=q.code;card.append(pre)}
+ const options=document.createElement('div');options.className='options';
+ q.opts.forEach((opt,j)=>{
+  const label=document.createElement('label');label.className='option';
+  const input=document.createElement('input');input.type='radio';input.name='q'+i;input.value=j;
+  input.addEventListener('change',()=>revealAnswer(i,j));
+  const text=document.createElement('span');text.textContent=letters[j]+'. '+opt;
+  label.append(input,text);options.append(label);
+ });
+ card.append(options);
+ const feedback=document.createElement('div');feedback.className='explanation';feedback.id='feedback'+i;
+ card.append(feedback);
+ quiz.append(card);
+});
+function escapeHtml(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function revealAnswer(i,selectedIndex){
+ const q=questions[i], card=document.getElementById('q'+i);
+ const labels=card.querySelectorAll('.option');
+ labels.forEach((label,j)=>{
+  if(j===q.a)label.classList.add('correct');
+  if(j===selectedIndex && j!==q.a)label.classList.add('wrong');
+ });
+ card.querySelectorAll('input').forEach(input=>input.disabled=true);
+ const feedback=document.getElementById('feedback'+i);
+ const isCorrect=selectedIndex===q.a;
+ feedback.innerHTML=`<strong style="color:${isCorrect?'var(--good)':'var(--bad)'}">${isCorrect?'Correct!':'Not quite.'}</strong> Correct answer: ${letters[q.a]}. ${escapeHtml(q.opts[q.a])}<br>${escapeHtml(q.why)}`;
+ feedback.style.display='block';
+ updateProgress();
+}
+function updateProgress(){
+ const count=questions.filter((q,i)=>quiz.querySelector(`input[name="q${i}"]:checked`)).length;
+ document.getElementById('progressText').textContent=`${count} / 20 answered`;
+ document.getElementById('progressBar').style.width=(count/20*100)+'%';
+ document.getElementById('remaining').textContent=count===20?'All questions answered. You can submit now.':`${20-count} question${20-count===1?'':'s'} remaining.`;
+ document.getElementById('submit').disabled=count!==20;
+}
+function grade(){
+ let score=0;
+ const answerList=document.getElementById('answerList');
+ answerList.innerHTML='';
+ questions.forEach((q,i)=>{
+  const card=document.getElementById('q'+i), selected=card.querySelector('input:checked');
+  const labels=card.querySelectorAll('.option');
+  if(selected && Number(selected.value)===q.a)score++;
+  labels.forEach((label,j)=>{
+   if(j===q.a)label.classList.add('correct');
+   if(selected && Number(selected.value)===j && j!==q.a)label.classList.add('wrong');
+  });
+  card.querySelectorAll('input').forEach(input=>input.disabled=true);
+  const review=document.createElement('div');
+  review.style.cssText='padding:13px 0;border-bottom:1px solid var(--line)';
+  const chosen=selected ? letters[Number(selected.value)]+'. '+q.opts[Number(selected.value)] : 'Not answered';
+  review.innerHTML=`<strong>Q${i+1}. ${escapeHtml(q.q)}</strong><div style="font-size:13px;color:var(--muted);margin-top:5px">Your answer: ${escapeHtml(chosen)}</div><div style="margin-top:4px;color:var(--good);font-weight:700">Correct answer: ${letters[q.a]}. ${escapeHtml(q.opts[q.a])}</div><div style="margin-top:5px;font-size:14px">${escapeHtml(q.why)}</div>`;
+  answerList.append(review);
+ });
+ document.getElementById('score').textContent=`${score} / 20`;
+ const pct=score/20*100;
+ document.getElementById('resultTitle').textContent=pct>=90?'Excellent work!':pct>=70?'Good effort!':pct>=50?'Keep practising!':'Review and try again';
+ document.getElementById('resultMessage').textContent=`You answered ${score} out of 20 questions correctly (${pct}%). The complete answer key and explanations are provided at the end of the quiz.`;
+ document.getElementById('result').classList.add('show');
+ document.getElementById('answerKey').classList.add('show');
+ document.getElementById('submit').disabled=true;
+ document.getElementById('answerKey').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function reset(){
+ quiz.querySelectorAll('input').forEach(input=>{input.checked=false;input.disabled=false});
+ quiz.querySelectorAll('.question').forEach(card=>{
+  card.classList.remove('graded');
+  card.querySelectorAll('.option').forEach(label=>label.classList.remove('correct','wrong'));
+  const feedback=card.querySelector('.explanation');
+  if(feedback){feedback.style.display='none';feedback.textContent='';}
+ });
+ document.getElementById('result').classList.remove('show');
+ document.getElementById('answerKey').classList.remove('show');
+ document.getElementById('answerList').innerHTML='';
+ document.getElementById('progressText').textContent='0 / 20 answered';
+ document.getElementById('progressBar').style.width='0%';
+ document.getElementById('remaining').textContent='Answer all 20 questions to submit.';
+ document.getElementById('submit').disabled=true;
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('submit').addEventListener('click',grade);
+document.getElementById('retry').addEventListener('click',reset);
+document.getElementById('resetTop').addEventListener('click',reset);
+</script>
+</body>
+</html>
